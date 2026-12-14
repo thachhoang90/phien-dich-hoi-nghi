@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+<title>Phiên dịch hội nghị, bản thử trên trình duyệt</title>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Phiên dịch hội nghị y tế <span class="mo">bản thử chạy trên trình duyệt</span></h1>
+  <nav>
+    <button data-tab="dich" class="chon">Phiên dịch</button>
+    <button data-tab="ai">Kết nối AI</button>
+    <button data-tab="td">Từ điển</button>
+    <button data-tab="hd">Hướng dẫn</button>
+  </nav>
+</header>
+
+<section data-p="dich">
+  <div class="khung">
+    <div class="luoi">
+      <div><label>Tên sự kiện, chủ đề (giúp AI dịch đúng ngữ cảnh)</label><input id="ngucanh" placeholder="Hội nghị Nhi khoa, chủ đề hô hấp"></div>
+      <div><label>Chuyên khoa của từ điển (để trống là dùng tất cả)</label><input id="chuyenkhoa"></div>
+      <div><label>Người nói dùng ngôn ngữ</label><select id="src"></select></div>
+    </div>
+    <label>Ngôn ngữ hiển thị phụ đề</label>
+    <div class="hang" id="langs"></div>
+  </div>
+  <div class="khung">
+    <div class="luoi">
+      <div><label>Nguồn âm thanh</label><select id="mic"></select></div>
+      <div><label>Độ nhạy (1 đến 10)</label><input type="range" id="nhay" min="1" max="10" value="5"></div>
+      <div><label>Ngắt câu sau khoảng lặng (ms)</label><input type="number" id="im" value="700" min="300" max="3000" step="100"></div>
+      <div><label>Đoạn dài nhất (giây)</label><input type="number" id="dai" value="12" min="4" max="25"></div>
+    </div>
+    <div class="hang" id="dieukhien">
+      <button id="batdau">Bắt đầu dịch</button>
+      <button id="dung" class="phu" disabled>Tạm dừng</button>
+      <button id="manchieu" class="phu">Mở màn chiếu</button>
+      <div id="muc"><div></div></div>
+      <span id="trangthai" class="mo">Chưa bắt đầu</span>
+    </div>
+    <div class="hang">
+      <label class="nhe">Thử bằng file ghi âm <input type="file" id="file" accept="audio/*"></label>
+      <audio id="nghe" controls class="an"></audio>
+    </div>
+    <p id="loi" class="loi"></p>
+    <p id="sochi" class="mo"></p>
+  </div>
+  <div class="khung">
+    <div class="hang">
+      <h2>Nguyên văn và bản dịch</h2>
+      <span class="mo">Bấm vào ô để sửa nhanh, màn chiếu cập nhật ngay.</span>
+    </div>
+    <div id="ds-doan"></div>
+    <div class="hang">
+      <button class="phu" id="tai-txt">Tải biên bản song ngữ (TXT)</button>
+      <select id="srt-lang"></select><button class="phu" id="tai-srt">Tải phụ đề SRT</button>
+      <button class="nguy" id="xoa-bb">Xóa biên bản</button>
+    </div>
+  </div>
+</section>
+
+<section data-p="ai" class="an">
+  <div class="khung canhbao">
+    <h2>Khóa API nằm trong trình duyệt này</h2>
+    <p class="mo">Bản thử này không có máy chủ, nên trình duyệt gọi thẳng tới nhà cung cấp AI bằng khóa của Mr. Thach. Khóa không gửi đi đâu khác, nhưng ai dùng được máy này, hoặc tiện ích trình duyệt nào đọc được trang, đều có thể lấy khóa. Nên dùng khóa riêng cho việc thử, đặt hạn mức chi tiêu thấp ở trang của nhà cung cấp, và bấm Xóa mọi khóa khi dùng máy chung.</p>
+    <label class="nhe"><input type="checkbox" id="nho"> Nhớ khóa trên máy này (bỏ chọn thì khóa mất khi đóng tab)</label>
+    <button class="nguy" id="xoa-khoa">Xóa mọi khóa</button>
+  </div>
+  <div id="ds-ncc"></div>
+  <p class="mo">Tên model có thể thay đổi theo thời gian. Nếu thử kết nối báo sai tên model, xem tên đúng ở trang tài liệu của nhà cung cấp.</p>
+</section>
+
+<section data-p="td" class="an">
+  <div class="khung">
+    <h2>Từ điển chuyên môn</h2>
+    <p class="mo">Mỗi dòng gồm ngôn ngữ gốc, thuật ngữ gốc, cách viết khác, bản dịch tiếng Việt chuẩn, có giữ nguyên hay không, chuyên khoa. Một bảng dùng cho cả hai chiều. File Excel thì lưu thành CSV UTF-8 rồi nhập. Từ điển lưu trong trình duyệt này.</p>
+    <div class="hang">
+      <label class="nhe">Nhập file CSV <input type="file" id="td-file" accept=".csv,text/csv"></label>
+      <button class="phu" id="td-mau">Nạp từ điển mẫu</button>
+      <button class="phu" id="td-xuat">Tải về CSV</button>
+      <button class="nguy" id="td-xoa">Xóa hết</button>
+    </div>
+    <p id="td-tt" class="mo"></p>
+    <div class="luoi">
+      <div><label>Ngôn ngữ gốc</label><select id="td-l"></select></div>
+      <div><label>Thuật ngữ gốc</label><input id="td-term"></div>
+      <div><label>Cách viết khác (cách nhau bằng ;)</label><input id="td-alias"></div>
+      <div><label>Bản dịch tiếng Việt chuẩn</label><input id="td-vi"></div>
+      <div><label>Chuyên khoa</label><input id="td-sp"></div>
+      <div><label class="nhe"><input type="checkbox" id="td-keep"> Giữ nguyên, không dịch</label></div>
+    </div>
+    <div class="hang"><button id="td-them">Thêm hoặc cập nhật</button></div>
+  </div>
+  <div class="khung"><table><thead><tr><th>Ngôn ngữ</th><th>Thuật ngữ</th><th>Cách viết khác</th><th>Tiếng Việt</th><th>Chuyên khoa</th><th></th></tr></thead><tbody id="td-ds"></tbody></table></div>
+</section>
+
+<section data-p="hd" class="an">
+  <div class="khung">
+    <h2>Cách dùng bản thử</h2>
+    <ol>
+      <li>Vào Kết nối AI, dán khóa OpenAI vào phần Nhận dạng giọng nói và phần Dịch chính, bấm Thử kết nối.</li>
+      <li>Vào Từ điển, bấm Nạp từ điển mẫu hoặc nhập file CSV của Mr. Thach.</li>
+      <li>Vào Phiên dịch, chọn ngôn ngữ, bấm Mở màn chiếu và kéo cửa sổ đó sang máy chiếu, bấm phím F để toàn màn hình.</li>
+      <li>Bấm Bắt đầu dịch và cho phép dùng micro. Có thể thử trước bằng file ghi âm.</li>
+    </ol>
+    <p class="mo">Giới hạn của bản thử: chỉ một máy thu âm và chiếu, chưa phát phụ đề tới điện thoại đại biểu (việc đó cần máy chủ). Biên bản chỉ nằm trong tab đang mở, tải về trước khi đóng. Không dùng băng ghi có thông tin bệnh nhân.</p>
+  </div>
+</section>
+</div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
