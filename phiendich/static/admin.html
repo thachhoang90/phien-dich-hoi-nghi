@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/static/common.css">
+<title>Quản trị phiên dịch hội nghị</title>
+<style>
+  main { max-width:1100px; margin:0 auto; padding:12px; }
+  nav button { background:transparent; border-color:var(--line); }
+  nav button.chon { background:#1d4ed8; border-color:#1d4ed8; }
+  .luoi2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:4px 12px; }
+  input[type=text], input[type=password], input[type=number], select, textarea { width:100%; }
+  .qr { background:#fff; padding:8px; border-radius:8px; width:180px; }
+  .nho { font-size:13px; padding:4px 8px; }
+</style>
+</head>
+<body>
+<main>
+  <section id="dangnhap" class="khung an" style="max-width:380px;margin:12vh auto">
+    <h2>Đăng nhập quản trị</h2>
+    <label>Mật khẩu</label><input type="password" id="mk" autocomplete="current-password">
+    <p><button id="vao">Đăng nhập</button></p><p class="loi" id="loi-dn"></p>
+  </section>
+
+  <section id="app" class="an">
+    <div class="hang" style="justify-content:space-between">
+      <h2 style="margin:8px 0">Phiên dịch hội nghị</h2>
+      <nav class="hang">
+        <button data-tab="phien" class="chon">Phiên</button><button data-tab="ncc">Nhà cung cấp</button>
+        <button data-tab="tudien">Từ điển</button><button data-tab="caidat">Cài đặt</button>
+        <button class="phu" id="ra">Đăng xuất</button>
+      </nav>
+    </div>
+
+    <div data-p="phien">
+      <div class="khung">
+        <h3>Tạo phiên mới</h3>
+        <div class="luoi2">
+          <div><label>Tên phiên</label><input type="text" id="p-ten" placeholder="Hội thảo hồi sức sơ sinh, phiên sáng"></div>
+          <div><label>Chuyên khoa (lọc từ điển, để trống là dùng hết)</label><input type="text" id="p-ck"></div>
+        </div>
+        <label>Ngôn ngữ của phiên (chọn ít nhất hai)</label><div class="hang" id="p-langs"></div>
+        <label>Mô tả bối cảnh, giúp nhận dạng và dịch đúng hơn</label><input type="text" id="p-bc" placeholder="Hội thảo nhi khoa về hồi sức sơ sinh">
+        <div class="hang" style="margin-top:8px">
+          <label style="margin:0"><input type="checkbox" id="p-luu"> Lưu biên bản chữ (được mã hóa)</label>
+          <label style="margin:0">Tự xóa sau</label><input type="number" id="p-ngay" value="7" min="1" max="365" style="width:80px"><span class="mo">ngày</span>
+        </div>
+        <p><button id="p-tao">Tạo phiên</button> <span class="loi" id="p-loi"></span></p>
+      </div>
+      <div id="ds-phien"></div>
+    </div>
+
+    <div data-p="ncc" class="an">
+      <div class="khung">
+        <h3>Thêm nhà cung cấp</h3>
+        <p class="mo">Khóa API chỉ lưu trên máy chủ, đã mã hóa, không bao giờ gửi về trình duyệt. Cổng trung gian (ví dụ KingOfAPI) chỉ dùng cho bước dịch; dữ liệu hội thảo sẽ đi qua máy chủ của bên trung gian.</p>
+        <label>Mẫu có sẵn</label><select id="n-mau"></select>
+        <div class="luoi2">
+          <div><label>Tên</label><input type="text" id="n-ten"></div>
+          <div><label>Dùng cho</label><select id="n-md"><option value="dich">Dịch</option><option value="nhan_dang">Nhận dạng giọng nói</option></select></div>
+          <div><label>Kiểu API</label><select id="n-kieu"><option value="openai">OpenAI (chat/completions)</option><option value="anthropic">Anthropic (messages)</option><option value="whisper_may">Whisper chạy trên máy</option></select></div>
+          <div><label>Địa chỉ gốc (base URL)</label><input type="text" id="n-url"></div>
+          <div><label>Xác thực</label><select id="n-auth"><option value="bearer">Bearer</option><option value="x-api-key">x-api-key</option><option value="none">Không cần</option></select></div>
+          <div><label>Tên model (theo trang của nhà cung cấp)</label><input type="text" id="n-model"></div>
+          <div><label>Nhiệt độ (để trống là mặc định)</label><input type="text" id="n-temp"></div>
+          <div><label>Khóa API (Mr. Thach tự dán, không gửi qua chat)</label><input type="password" id="n-khoa" autocomplete="off"></div>
+        </div>
+        <label><input type="checkbox" id="n-tg"> Đây là cổng trung gian</label>
+        <p><button id="n-luu">Lưu nhà cung cấp</button> <button class="phu an" id="n-huy">Hủy sửa</button> <span class="loi" id="n-loi"></span></p>
+      </div>
+      <div class="khung"><table><thead><tr><th>Tên</th><th>Dùng cho</th><th>Kiểu</th><th>Model</th><th>Khóa</th><th></th></tr></thead><tbody id="ds-ncc"></tbody></table><p class="mo" id="n-thu"></p></div>
+    </div>
+
+    <div data-p="tudien" class="an">
+      <div class="khung">
+        <h3>Nhập từ điển từ Excel hoặc CSV</h3>
+        <p class="mo">Cột: ngon_ngu_goc, thuat_ngu_goc, cach_viet_khac (cách nhau dấu chấm phẩy), ban_dich_vi, giu_nguyen (có/để trống), chuyen_khoa. Xem file tudien_mau.csv.</p>
+        <div class="hang">
+          <input type="file" id="t-file" accept=".xlsx,.csv">
+          <label style="margin:0">Ngôn ngữ gốc mặc định</label><select id="t-lmd"></select>
+          <label style="margin:0"><input type="checkbox" id="t-thay"> Thay toàn bộ từ điển cũ</label>
+          <button id="t-nhap">Nhập</button><a href="/api/glossary/export.csv">Xuất CSV</a>
+        </div>
+        <p class="mo" id="t-kq"></p>
+      </div>
+      <div class="khung">
+        <h3>Gõ thử một câu</h3>
+        <div class="hang"><select id="t-src"></select><span>sang</span><select id="t-tgt"></select></div>
+        <textarea id="t-cau" rows="2" placeholder="Patients with bronchiolitis often need high-flow nasal cannula."></textarea>
+        <p><button id="t-thu">Dịch thử</button></p><div id="t-thukq"></div>
+      </div>
+      <div class="khung">
+        <div class="hang"><input type="text" id="t-tim" placeholder="Tìm thuật ngữ" style="max-width:300px"><button class="phu" id="t-them">Thêm thuật ngữ</button></div>
+        <table><thead><tr><th>Ngôn ngữ</th><th>Thuật ngữ gốc</th><th>Cách viết khác</th><th>Tiếng Việt chuẩn</th><th>Giữ nguyên</th><th>Chuyên khoa</th><th></th></tr></thead><tbody id="ds-td"></tbody></table>
+      </div>
+    </div>
+
+    <div data-p="caidat" class="an">
+      <div class="khung">
+        <h3>Nhà cung cấp cho từng bước</h3>
+        <div class="luoi2">
+          <div><label>Nhận dạng giọng nói</label><select id="c-stt"></select></div>
+          <div><label>Dịch chính</label><select id="c-dich1"></select></div>
+          <div><label>Dịch dự phòng khi bên chính lỗi</label><select id="c-dich2"></select></div>
+        </div>
+        <h3>Màn chiếu</h3>
+        <div class="luoi2">
+          <div><label>Tên đơn vị hiển thị ở góc màn chiếu</label><input type="text" id="c-dv"></div>
+          <div><label>Dòng ghi chú</label><input type="text" id="c-gc"></div>
+        </div>
+        <p><button id="c-luu">Lưu cài đặt</button> <span id="c-kq" class="mo"></span></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/static/shared.js"></script>
+<script src="/static/admin.js"></script>
+</body>
+</html>

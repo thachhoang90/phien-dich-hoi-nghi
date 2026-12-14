@@ -1,0 +1,28 @@
+# Chạy trên VPS: docker compose up -d --build
+services:
+  app:
+    build: .
+    env_file: .env
+    volumes:
+      - pd_data:/data
+    restart: unless-stopped
+    expose:
+      - "8080"
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    depends_on:
+      - app
+volumes:
+  pd_data:
+  caddy_data:
+  caddy_config:

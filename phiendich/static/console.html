@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/common.css">
+<title>Bàn điều khiển phiên dịch</title>
+<style>
+  main { max-width:1300px; margin:0 auto; padding:12px; }
+  #muc { height:12px; background:#0b1222; border:1px solid var(--line); border-radius:6px; overflow:hidden; width:240px; }
+  #muc > div { height:100%; width:0; background:var(--ok); transition:width .08s; }
+  #muc.noi > div { background:var(--warn); }
+  #luoi { display:grid; gap:8px; }
+  .o { background:#0b1222; border:1px solid var(--line); border-radius:8px; padding:8px; min-height:40px; }
+  .o[contenteditable="true"] { outline:1px dashed var(--accent); }
+  .tieude { color:var(--muted); font-size:12px; }
+  .thieu { border-color:var(--warn); }
+  #dong-ds { max-height:62vh; overflow:auto; }
+  .hangdoan { display:grid; gap:8px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hang" style="justify-content:space-between">
+    <h2 id="ten" style="margin:8px 0">Bàn điều khiển</h2>
+    <div class="hang"><a href="/admin">Quay lại quản trị</a><span id="kn" class="mo"></span></div>
+  </div>
+  <div class="khung">
+    <div class="hang">
+      <div><label>Nguồn âm thanh</label><select id="mic"></select></div>
+      <div><label>Người đang nói dùng</label><select id="src"></select></div>
+      <div><label>Ngưỡng im lặng (ms)</label><input id="im" type="number" value="700" min="300" max="2000" style="width:110px"></div>
+      <div><label>Đoạn dài nhất (giây)</label><input id="dai" type="number" value="12" min="4" max="30" style="width:110px"></div>
+      <div><label>Độ nhạy</label><input id="nhay" type="range" min="1" max="10" value="5"></div>
+    </div>
+    <div class="hang" style="margin-top:12px">
+      <button id="batdau">Bắt đầu dịch</button>
+      <button id="dung" class="phu" disabled>Tạm dừng</button>
+      <button id="ketthuc" class="nguy">Kết thúc phiên</button>
+      <div id="muc"><div></div></div>
+      <span id="trangthai" class="mo"></span>
+    </div>
+    <div class="hang" style="margin-top:12px">
+      <label style="margin:0">Phát thử từ file âm thanh:</label><input type="file" id="file" accept="audio/*">
+      <audio id="nghe" controls class="an"></audio>
+    </div>
+    <p class="mo" id="sochi"></p>
+    <p class="loi" id="loi"></p>
+  </div>
+  <div class="khung">
+    <div class="hang" style="justify-content:space-between">
+      <strong>Nguyên văn và bản dịch</strong>
+      <span class="mo">Bấm vào một ô để sửa nhanh, bấm ra ngoài để gửi bản sửa tới mọi màn hình.</span>
+    </div>
+    <div id="dong-ds"></div>
+  </div>
+</main>
+<script src="/static/shared.js"></script>
+<script src="/static/console.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Caddy tự xin chứng chỉ HTTPS cho tên miền trong biến DOMAIN.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:8080
+}
