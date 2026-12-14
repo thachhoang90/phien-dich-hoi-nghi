@@ -21,6 +21,7 @@ nav button.chon { background:#1d4ed8; }
 .hang { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .luoi { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px 16px; }
 .luoi input, .luoi select { width:100%; }
+.luoi input[type=checkbox] { width:auto; }
 .mo { color:var(--muted); font-size:14px; }
 .loi { color:var(--bad); white-space:pre-wrap; }
 .tot { color:var(--ok); }
